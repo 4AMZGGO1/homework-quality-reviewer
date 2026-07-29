@@ -32,7 +32,7 @@
   },
   "devDependencies": {
     "@testing-library/jest-dom": "6.9.1",
-    "@playwright/test": "1.58.2",
+    "@playwright/test": "1.62.0",
     "@testing-library/react": "16.3.2",
     "@types/heic-decode": "2.0.0",
     "@types/node": "24.10.13",
