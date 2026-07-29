@@ -1,0 +1,129 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+env:
+  NODE_VERSION: "24"
+  PNPM_VERSION: "11.3.0"
+  APP_URL: http://localhost:3000
+  BETTER_AUTH_URL: http://localhost:3000
+  BETTER_AUTH_SECRET: ci-only-secret-at-least-32-bytes-long
+  DATABASE_URL: postgresql://homework:homework@localhost:5432/homework
+  STORAGE_ROOT: ${{ github.workspace }}/.ci-storage
+  LOG_LEVEL: warn
+
+jobs:
+  quality:
+    name: Quality
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17.6-alpine
+        env:
+          POSTGRES_DB: homework
+          POSTGRES_USER: homework
+          POSTGRES_PASSWORD: homework
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U homework -d homework"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: ${{ env.PNPM_VERSION }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: cp .env.example .env
+      - run: mkdir -p "$STORAGE_ROOT"
+      - name: Formatting
+        run: pnpm format:check
+      - name: Lint
+        run: pnpm lint
+      - name: Type check
+        run: pnpm typecheck
+      - name: Unit and fake-Codex tests
+        run: pnpm test
+      - name: Migration consistency
+        run: pnpm db:check
+      - name: Empty database migration
+        run: pnpm db:migrate
+      - name: Production license policy
+        run: pnpm licenses:check
+      - name: Production dependency audit
+        run: pnpm audit --prod --audit-level high
+      - name: Production build
+        run: pnpm build
+
+  e2e:
+    name: Playwright
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17.6-alpine
+        env:
+          POSTGRES_DB: homework
+          POSTGRES_USER: homework
+          POSTGRES_PASSWORD: homework
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U homework -d homework"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      CODEX_BIN: ${{ github.workspace }}/scripts/fake-codex.mjs
+      CODEX_TIMEOUT_MS: "10000"
+      E2E_ADMIN_EMAIL: admin-e2e@example.com
+      E2E_ADMIN_PASSWORD: AdminE2EPass!2026
+      ADMIN_INITIAL_PASSWORD: AdminE2EPass!2026
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: ${{ env.PNPM_VERSION }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: cp .env.example .env
+      - run: mkdir -p "$STORAGE_ROOT"
+      - run: pnpm db:migrate
+      - name: Create isolated test administrator
+        run: pnpm admin:create -- --email "$E2E_ADMIN_EMAIL" --name "端到端管理员"
+      - run: pnpm --filter @homework/web exec playwright install --with-deps chromium
+      - run: pnpm test:e2e
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: |
+            apps/web/playwright-report
+            apps/web/test-results
+          retention-days: 7
+
+  dependency-review:
+    name: Dependency Review
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/dependency-review-action@v4
+        with:
+          fail-on-severity: high
