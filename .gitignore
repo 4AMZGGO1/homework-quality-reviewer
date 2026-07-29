@@ -1,0 +1,27 @@
+# Dependencies and builds
+node_modules/
+.next/
+dist/
+coverage/
+.turbo/
+*.tsbuildinfo
+
+# Runtime data
+.env
+.env.local
+storage/
+tmp/
+*.log
+
+# Test artifacts
+playwright-report/
+test-results/
+
+# Editors and operating systems
+.DS_Store
+.idea/
+.vscode/
+
+# Codex credentials and state must never enter the repository
+.codex/
+auth.json

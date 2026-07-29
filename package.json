@@ -1,0 +1,52 @@
+{
+  "name": "homework-quality-reviewer",
+  "version": "0.1.0",
+  "private": true,
+  "description": "自动作业质量评价平台",
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "packageManager": "pnpm@11.3.0",
+  "scripts": {
+    "build": "dotenv -e .env -- turbo run build",
+    "dev": "dotenv -e .env -- turbo run dev --parallel",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "lint": "turbo run lint",
+    "licenses:check": "pnpm licenses list --prod --json | node scripts/check-licenses.mjs",
+    "test": "turbo run test",
+    "test:e2e": "pnpm --filter @homework/web test:e2e",
+    "test:coverage": "turbo run test:coverage",
+    "typecheck": "turbo run typecheck",
+    "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test && pnpm licenses:check && pnpm build",
+    "db:generate": "dotenv -e .env -- pnpm --filter @homework/db db:generate",
+    "db:migrate": "dotenv -e .env -- pnpm --filter @homework/db db:migrate",
+    "db:check": "dotenv -e .env -- pnpm --filter @homework/db db:check",
+    "admin:create": "dotenv -e .env -- pnpm --filter @homework/web admin:create",
+    "codex:doctor": "dotenv -e .env -- pnpm --filter @homework/worker codex:doctor",
+    "test:codex": "dotenv -e .env -- pnpm --filter @homework/worker test:codex",
+    "prepare": "husky"
+  },
+  "devDependencies": {
+    "@commitlint/cli": "20.2.0",
+    "@commitlint/config-conventional": "20.2.0",
+    "@playwright/test": "1.58.2",
+    "@eslint/js": "9.39.2",
+    "@types/node": "24.10.13",
+    "@vitest/coverage-v8": "4.1.10",
+    "dotenv-cli": "11.0.0",
+    "esbuild": "0.28.1",
+    "eslint": "9.39.2",
+    "husky": "9.1.7",
+    "lint-staged": "16.2.7",
+    "prettier": "3.8.1",
+    "turbo": "2.8.12",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.56.1",
+    "vitest": "4.1.10"
+  },
+  "lint-staged": {
+    "*.{js,mjs,cjs,ts,tsx,json,css,md,yml,yaml}": "prettier --write"
+  }
+}
