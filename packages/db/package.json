@@ -1,0 +1,32 @@
+{
+  "name": "@homework/db",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./schema": "./src/schema.ts"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json --noEmit false --emitDeclarationOnly --declaration --outDir dist",
+    "db:check": "drizzle-kit check",
+    "db:generate": "drizzle-kit generate --name=init",
+    "db:migrate": "drizzle-kit migrate",
+    "lint": "eslint src drizzle.config.ts --max-warnings=0",
+    "test": "vitest run --passWithNoTests",
+    "test:coverage": "vitest run --coverage --passWithNoTests",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@homework/core": "workspace:*",
+    "drizzle-orm": "0.45.2",
+    "pg": "8.16.3"
+  },
+  "devDependencies": {
+    "@types/node": "24.10.13",
+    "@types/pg": "8.16.0",
+    "drizzle-kit": "0.31.9",
+    "typescript": "5.9.3",
+    "vitest": "4.1.10"
+  }
+}
