@@ -1,0 +1,14 @@
+diff --git a/minimatch.js b/minimatch.js
+index e9fdd55c1d8a22fef3509370a13132160e1d9d23..a6c2125ae30330688afbd9caa03d2e8779c3aa28 100644
+--- a/minimatch.js
++++ b/minimatch.js
+@@ -7,7 +7,8 @@ var path = (function () { try { return require('path') } catch (e) {}}()) || {
+ minimatch.sep = path.sep
+ 
+ var GLOBSTAR = minimatch.GLOBSTAR = Minimatch.GLOBSTAR = {}
+-var expand = require('brace-expansion')
++var braceExpansion = require('brace-expansion')
++var expand = braceExpansion.expand || braceExpansion
+ 
+ var plTypes = {
+   '!': { open: '(?:(?!(?:', close: '))[^/]*?)'},
