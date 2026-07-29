@@ -1,0 +1,27 @@
+[Unit]
+Description=Homework Quality Reviewer Codex Worker
+After=network-online.target postgresql.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=homework-reviewer
+Group=homework-reviewer
+WorkingDirectory=/opt/homework-quality-reviewer
+EnvironmentFile=/etc/homework-quality-reviewer/app.env
+Environment=NODE_ENV=production
+Environment=HOME=/var/lib/homework-quality-reviewer
+ExecStartPre=/usr/bin/pnpm codex:doctor
+ExecStart=/usr/bin/pnpm --filter @homework/worker start
+Restart=on-failure
+RestartSec=10
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/var/lib/homework-quality-reviewer/images
+CapabilityBoundingSet=
+LockPersonality=true
+
+[Install]
+WantedBy=multi-user.target
